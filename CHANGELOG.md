@@ -4,6 +4,10 @@
 
 Everything since 0.96, from the AAA review of the game: the first minutes and flight feel, deeper mining, combat and contracts, a goal ladder, incidents, elites and sector bosses, an art pass, radio chatter, photo mode, accessibility and touch controls. Newest first.
 
+### Fixes
+
+- The first lesson of the guided flight ("burn to 20 m/s") no longer completes by itself on the speed the launch leaves behind; it waits for your own burn.
+
 ### Touch controls and a portrait layout
 
 - On a phone or tablet, on-screen sticks and buttons fly the ship: drag to thrust and steer, hold to brake, fire, mine and boost, tap for scan, dock, target, fleet, cruise and pause. The tutorial and tips name these controls.
