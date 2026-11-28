@@ -1,66 +1,79 @@
 # Changelog
 
-## Unreleased: photo mode and accessibility
+## Unreleased: towards 1.0
+
+Everything since 0.96, from the AAA review of the game: the first minutes and flight feel, deeper mining, combat and contracts, a goal ladder, incidents, elites and sector bosses, an art pass, radio chatter, photo mode, accessibility and touch controls. Newest first.
+
+### Touch controls and a portrait layout
+
+- On a phone or tablet, on-screen sticks and buttons fly the ship: drag to thrust and steer, hold to brake, fire, mine and boost, tap for scan, dock, target, fleet, cruise and pause. The tutorial and tips name these controls.
+- In portrait the title, flight mode, credits and hull no longer cover the ship, and the tutorial no longer hides the speed.
+
+### Web build
+
+- The web build counts page views with GoatCounter, a counter that sets no cookies. The desktop app does not load it.
+
+### Photo mode and accessibility
 
 - Photo mode (F9, or Photo mode in the pause menu): the game pauses, the HUD disappears, and you fly a free camera with WASD, turn with Q and E, tilt with R and F, zoom with the wheel. Enter saves the picture as a PNG; H hides the help.
 - Colour-blind correction in Settings, for protanopia, deuteranopia and tritanopia. It adjusts the whole screen, so resources, factions, tracers and markers stay distinct.
 - Radio chatter can be turned off in Settings.
 
-## Unreleased: radio chatter and fleet stories
+### Radio chatter and fleet stories
 
 - The cast now talks in flight: Dispatch, Cmdr. Oyelaran, the Ferrum foreman and Kess Varo call incidents, contacts, bosses, elites, a full hold and promotions, and greet you in each sector, with their portrait under the mission card.
 - Your hired pilots remember the fights you share: when you save them, and the bosses and elites you bring down together. They thank you on the radio, and bring it up when they fly out with you again.
 
-## Unreleased: art pass, part four
+### Art pass, part four
 
 - Asteroids have finer, rockier surfaces up close.
 - A scanner pulse now lights up the ore veins of the rocks it reads, in the ore's colour, pulsing until the reading fades.
 
-## Unreleased: art pass, part three
+### Art pass, part three
 
 - Docking bays are no longer bare boxes: ribbed walls with light panels in the station's colours, a painted landing pad with chevrons pointing in, gantries, clamps, a lit control gallery, a crane and cargo, and beacon posts at the entrance.
 
-## Unreleased: art pass, part two
+### Art pass, part two
 
 - The last five ships that were still boxes now have real models: the patched, lopsided Jackal pirate, the Mule container hauler, the Prospector with its cutting arms, the needle-nosed Lancer fighter and the Magpie salvager with its claw and crane.
 
-## Unreleased: art pass, part one
+### Art pass, part one
 
 - Planets have stormy, turbulent bands, a drifting cloud deck and an atmosphere that glows on the sunlit side; the Industrial Belt and Anomaly Zone planets have rings.
 - Each sector has its own colour grade: clear blue at Outpost Alpha, smoggy amber in the Industrial Belt, red haze in Pirate Territory, violet in the Anomaly Zone, cold and grey in the Graveyard, harsh orange in Ember Reach.
 - A new art bible (`docs/ART_BIBLE.md`) sets the palette, shapes and materials for the rest of the art pass.
 
-## Unreleased: sector bosses
+### Sector bosses
 
 - Every sector past Outpost Alpha now has a boss in its lair, marked on screen: the Quarry Ram in the Industrial Belt, the Gravewell Hound in the Anomaly Zone, the Scrap Leviathan in the Graveyard and the Furnace in Ember Reach.
 - Bosses shrug off most of your fire until you find their weak moment: make the Ram crash into a rock, lure the Hound near the gravity well's core, kill the Leviathan's escorts, or strike the Furnace while its guns cool down. A bar at the bottom of the screen shows its hull, its phases and a hint.
 - As they lose hull they call for help and fight harder. Beating one pays a big bounty, merit and salvage, and it comes back after a while.
 
-## Unreleased: elite pirates
+### Elite pirates
 
 - Pirate leaders can now be elites, more often in the dangerous sectors: armored, swift, regenerating, overcharged, volatile (it blows up when it dies) or relentless (never runs). In the Graveyard and Ember Reach they have two.
 - An elite is bigger, has a violet shield, shows a ◆ marker on screen once your sensors see it, and the target panel lists what makes it dangerous.
 - Bringing one down pays a bounty for each affix, extra merit and extra salvage.
 
-## Unreleased: in-flight incidents
+### In-flight incidents
 
 - Space is less quiet between fights. After a calm spell the sector throws something at you: a distress call (survivors to rescue for credits and cargo, or a pirate trap), a micrometeor storm crossing your path, a solar flare that knocks out shields unless you hide behind a big rock or a station, or a wreck with a failing reactor spilling salvage before it blows.
 - A panel under the radar names the incident, says what to do and counts down; calls and wrecks get a marker. Incidents never start during a fight, and a peak is followed by a breather.
 - Dying to a storm or a blast now says so on the wreck screen.
 
-## Unreleased: pilot rank, licences and station stakes
+### Pilot rank, licences and station stakes
 
 - A new Career tab at every station. Finished jobs, pirates destroyed, discoveries, story missions and sales earn merit, which raises your rank from Drifter to Frontier Legend. Each rank pays a bonus, and some let you hold more contracts or see more jobs.
 - Licences for freight, mining, salvage and combat pay 20% more on their kinds of job; the combat licence also pays a bounty on every pirate. Each needs a rank.
 - Invest in a station for cheaper repairs and fuel there, more jobs on its board, elite jobs whatever your standing, and dividends paid when you dock.
 
-## Unreleased: job conditions and named clients
+### Job conditions and named clients
 
 - Some contracts now come with a condition and pay more for it: fragile cargo (keep it under 2 g: no boosting, no dashes, no bumps; you are paid for what arrives intact), volatile cargo (one hard bump or hull hit and it blows up in your hold), rush jobs with half the time, and no-brake runs with a bonus if you never touch the brake.
 - Eight named clients post jobs of their own on the boards, each with their own kind of work and condition. The more jobs you do for one, the more they pay.
 - The tracker shows fragile cargo's condition and the g you are pulling, and a tip warns you before the crates crack.
 
-## Unreleased: module verbs and tiers
+### Module verbs and tiers
 
 - The afterburner now dashes on 1: an instant kick along the stick, or straight ahead.
 - Countermeasures throw chaff on 2: every missile homing on you loses its lock.
@@ -69,27 +82,27 @@
 - Fitted modules show on your ship, bigger with each tier, and glow while they are ready. A bar above the scanner shows each verb recharging.
 - Outpost Alpha now sells the afterburner. On a gamepad the d-pad fires the verbs.
 
-## Unreleased: pirate archetypes and morale
+### Pirate archetypes and morale
 
 - Pirates fight in different ways: skirmishers circle, brawlers try to ram you, kiters fire missiles from long range. The target panel says which one you face.
 - Groups fly as squads behind a leader; kill the leader and the rest lose heart.
 - Pirates break under fire: they run and regroup later, or surrender. Board a surrendered ship for a ransom.
 
-## Unreleased: fracture mining
+### Fracture mining
 
 - Rocks have a rich vein: scan to see it as a bright arc, and cut from that side for about twice the ore you get anywhere else.
 - The laser heats the rock. Keep the heat in the sweet spot (shown around the rock and in the HUD) by pulsing the laser; too hot and the rock cracks into drifting fragments, losing a quarter of its ore.
 - Exotic rocks are volatile: overheat one and it explodes.
 - The camera moves in while you mine.
 
-## Unreleased: first sortie
+### First sortie
 
 - A new game launches you out of the bay with a short camera pull-out instead of opening on the contract board.
 - No pirates around while you learn; the fight lesson sends a single raider your way, and the sector's pirates return after the lessons.
 - The brake is taught right after your first burn.
 - Contextual tips at the moment you need them ("closing fast on something: hold Space to brake!"), at most three times each; they can be turned off in the settings.
 
-## Unreleased: audio
+### Audio
 
 - Adaptive music: drone, pad, bass pulse, drums and brass come in as danger grows and fall back after the fight.
 - Explosions in layers (crack, body, debris, long rumble) with a space reverb; hits on a hull ring like struck plate; shields shimmer.
@@ -97,20 +110,20 @@
 - Distant sounds are quieter and duller; firefights no longer pile up into a buzz, and the mix no longer clips.
 - Boost whines, thrusters change colour with how hard they push, docking clamps clank.
 
-## Unreleased: gamepad
+### Gamepad
 
 - Play with a controller: left stick to fly, right stick to aim, RT/LT to fire, LB to mine, B to brake, A to dock or jump, Y to cruise, RB for the next target.
 - Menus and station panels work with the d-pad and A; B goes back.
 - Prompts, the HUD and the tutorial name controller buttons while you use one, and keys again when you touch the keyboard.
 - Controller vibration on hits, kills and death (a setting).
 
-## Unreleased: cruise
+### Cruise
 
 - Cruise autopilot: point the cursor at a station, gate or waypoint and press J. The ship burns, coasts, flips and brakes on its own thrusters, steers round rocks and stops at the bay's approach lane or in the gate ring. Any flight key takes control back; a pirate closing in drops it.
 - Before you press J, the destination it would pick is tagged on screen; while it flies, a dashed course and a panel show where and what it is doing.
 - Dots ahead of the ship mark where it will be over the next five seconds.
 
-## Unreleased: impact
+### Impact
 
 - Bumps teach before they kill: the shield takes most of a collision and a scrape costs little; a crash at speed still hurts.
 - A shield taking a collision flares blue and crackles; only hull damage flashes the screen red.
@@ -118,7 +131,7 @@
 - Your kills land: a short hold, a moment of slow motion, a gold ring and a kick.
 - When the stop point is off screen, a red chevron on the edge shows where and how far.
 
-## Unreleased: first minutes
+### First minutes
 
 - The hull bar shows again on the ship and target panels (a shipyard style was hiding it).
 - A browser without WebGL gets a message instead of a black screen.
