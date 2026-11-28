@@ -43,7 +43,8 @@ const fought = (c: TutorialContext) => c.events.some((e) => e.type === 'hit' && 
  * (scanning, mining, docking, fighting, the fleet panel) are not asked twice.
  */
 export const TUTORIAL: Step[] = [
-  { id: 'thrust', title: 'tutorial.thrust.title', hint: 'tutorial.thrust.hint', done: (c) => c.telemetry.speed > 20 },
+  // The launch leaves the ship near 30 m/s, coasting down: only the player's own burn counts.
+  { id: 'thrust', title: 'tutorial.thrust.title', hint: 'tutorial.thrust.hint', done: (c) => c.telemetry.speed > 20 && c.telemetry.output.main > 0.2 },
   { id: 'brake', title: 'tutorial.brake.title', hint: 'tutorial.brake.hint', done: (c) => c.braking && c.telemetry.speed < 2 },
   { id: 'newtonian', title: 'tutorial.newtonian.title', hint: 'tutorial.newtonian.hint', done: (c) => c.telemetry.mode === 'newtonian' },
   {

@@ -8,7 +8,7 @@ interface DevBody {
   previousAngle: number;
 }
 interface DevGame {
-  sim: { playerId: number; world: { bodies: Map<number, DevBody>; asteroids: Map<number, { radius: number; fragment?: boolean }>; destroyEntity(id: number): void } };
+  sim: { playerId: number; holdHostiles(held: boolean): void; setFlightMode(id: number, mode: 'assisted' | 'newtonian'): void; world: { bodies: Map<number, DevBody>; asteroids: Map<number, { radius: number; fragment?: boolean }>; destroyEntity(id: number): void } };
 }
 
 test.setTimeout(150_000);
@@ -19,10 +19,15 @@ test('the scanner shows the vein, the laser heats the rock and too much heat cra
   await page.getByTestId('start').click();
   await page.getByTestId('undock').click();
   await page.mouse.move(0, 0);
+  // Keyboard steering: the nose stays where it is put. With the mouse, the cursor's world
+  // point drifts while the camera settles after the move below, and the beam slips off.
+  await page.keyboard.press('v');
   // A mid-sized rock held still, the ship 40 m off its surface facing it (+X, the screen's right).
   await page.evaluate(() => {
     const game = (window as unknown as { voidFrontier: DevGame }).voidFrontier;
     const world = game.sim.world;
+    // No pirate wanders into the test.
+    game.sim.holdHostiles(true);
     const [rockId, rock] = [...world.asteroids.entries()].find(([, a]) => a.radius > 14 && a.radius < 22)!;
     const body = world.bodies.get(rockId)! as DevBody & { angularVelocity: number };
     body.velocity = { x: 0, y: 0 };
@@ -38,17 +43,10 @@ test('the scanner shows the vein, the laser heats the rock and too much heat cra
     me.velocity = { x: 0, y: 0 };
     me.angle = 0;
     me.previousAngle = 0;
+    // Held still and facing the rock: no spin left over from the undock, and assist keeps it so.
+    (me as DevBody & { angularVelocity: number }).angularVelocity = 0;
+    game.sim.setFlightMode(game.sim.playerId, 'assisted');
   });
-  // Mouse steering turns the nose onto the cursor: put the cursor on the rock, as a player would.
-  await page.waitForTimeout(300);
-  const spot = await page.evaluate(() => {
-    const game = (window as unknown as { voidFrontier: DevGame & { renderer: { worldToScreen(p: { x: number; y: number }, w: number, h: number): { x: number; y: number } } } }).voidFrontier;
-    const world = game.sim.world;
-    const me = world.bodies.get(game.sim.playerId)!.position;
-    const canvas = document.querySelector('canvas')!;
-    return game.renderer.worldToScreen({ x: me.x + 60, y: me.y }, canvas.clientWidth, canvas.clientHeight);
-  });
-  await page.mouse.move(spot.x, spot.y);
   await page.keyboard.down('x');
   const heat = page.getByTestId('rock-heat');
   await expect(heat).toBeVisible({ timeout: 20_000 });
