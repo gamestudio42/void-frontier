@@ -218,10 +218,49 @@ Medium quality fixed and frame rate measured on a real chip, campaign ending, mi
 - [x] The station panel sits beside the ship; drawn portraits on the briefings
 - [x] Disable pirates by aiming at a system (T) and board them (F) for credits and salvage
 
+## 0.97: the AAA review (done, unreleased)
+
+A full review of the game against AAA expectations (first minutes, flight feel, depth, content, art, audio, platforms) became four phases, each shipped as one pull request per item with tests and a decision record (decisions 065 to 088). The work is listed under "Unreleased" in `CHANGELOG.md`.
+
+Phase 0 and 1: first minutes and flight feel
+
+- [x] First-minute fixes: readable hull bars, a WebGL fallback, the real cause of death, an assisted start, a tutorial that skips what you already did, a camera that keeps your ship readable
+- [x] Collisions that teach before they kill: the shield takes most of a bump, scrapes cost little
+- [x] Hits and kills that land: longer tracers, impact flashes, a short hold and slow motion on a kill
+- [x] Cruise autopilot to the station, gate or waypoint under the cursor (J)
+- [x] The whole game playable with a gamepad
+- [x] Audio mix buses, layered effects and a score that follows the moment
+- [x] A scripted first sortie in a safe pocket, with contextual tips
+
+Phase 2: depth
+
+- [x] Fracture mining: veins, a heat sweet spot, real fragments
+- [x] Pirate archetypes (skirmisher, brawler, kiter), squads, morale and surrender
+- [x] Module verbs (dash, chaff, EMP) in Mk I to III tiers, shown on the hull
+- [x] Contract conditions measured by the physics (fragile, volatile, rush, no-brake) and named clients
+- [x] A goal ladder: pilot rank, licences, stakes in stations
+
+Phase 3: content and world
+
+- [x] An encounter director and four in-flight incidents (distress call or trap, meteor storm, solar flare, unstable wreck)
+- [x] Elite pirates with six affixes
+- [x] A boss per sector past Outpost Alpha, each opened by its sector's physics, with phases
+- [x] Art pass: an art bible, planets with atmosphere, clouds and rings, a grade per sector; studio meshes for every hull and a bake script; lit docking bays; rock relief and scanner-lit veins
+- [x] Radio chatter from the cast, and hired pilots who remember shared fights
+- [x] Photo mode, colour-blind correction, a radio switch
+- [x] Touch controls and a portrait layout for phones and tablets
+- [x] A page-view counter on the web build
+
+Not done from the review: environmental logs in wrecks and caches, kill contracts with a guaranteed marked spawn, Windows and macOS checks. None of the new pacing (career ranks, incident frequency, boss fights, elite odds) has been measured in play; `docs/BALANCE.md` predates it.
+
 ## 1.0: complete game (next)
 
 - [ ] A person plays the campaign to the end (the spec's acceptance has never been tried)
-- [ ] 3 to 5 outside players complete the main loop without help
+- [ ] 3 to 5 outside players complete the main loop without help, on desktop and on a phone
 - [x] Measure a dedicated GPU (RTX 4050) and Firefox
-- [ ] Check Safari on a real Mac
-- [ ] Final balance from those results, freeze the save format, tag `v1.0.0`
+- [ ] Check Safari on a real Mac, and the desktop builds on Windows and macOS
+- [ ] Measure the 0.97 pacing in play (rank every 15 to 30 minutes, incidents, bosses, elites) and update `docs/BALANCE.md`
+- [ ] Fix the flaky end-to-end specs (`menu.spec.ts` first launch, `fracture.spec.ts`), which also fail on `main`
+- [ ] Note the page-view counter in the decisions and a privacy line on the page
+- [ ] Freeze the save format: decide whether the fields added since version 8 (career, beaten bosses, pilot memories) take a version bump, then freeze it
+- [ ] Final balance from those results, tag `v1.0.0`
