@@ -6,6 +6,9 @@ Everything since 0.96, from the AAA review of the game: the first minutes and fl
 
 ### Fixes
 
+- Saves move to format 9; older saves load and start with no career, beaten bosses or pilot memories.
+- The main menu says how the web page counts visits.
+- The Photo mode button is in the pause menu, where it works, instead of the main menu.
 - The first lesson of the guided flight ("burn to 20 m/s") no longer completes by itself on the speed the launch leaves behind; it waits for your own burn.
 
 ### Touch controls and a portrait layout

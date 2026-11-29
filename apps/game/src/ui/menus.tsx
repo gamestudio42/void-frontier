@@ -260,9 +260,6 @@ export function MainMenu({ game, t, locale, settings, onSettings, onControls }: 
               {t('menu.tutorial')}
             </label>
             <button onClick={press(() => setView('load'))}>{t('menu.load')}</button>
-            <button onClick={press(() => game.togglePhoto())} data-testid="open-photo">
-              {t('menu.photo')}
-            </button>
             <button onClick={press(() => setView('settings'))}>{t('menu.settings')}</button>
             <button onClick={press(onControls)}>{t('menu.controls')}</button>
           </nav>
@@ -274,7 +271,15 @@ export function MainMenu({ game, t, locale, settings, onSettings, onControls }: 
             {t('menu.back')}
           </button>
         )}
-        <footer>{t('menu.credits')}</footer>
+        <footer>
+          {t('menu.credits')}
+          {/* The web page counts visits; the desktop app (served as app://) loads no counter. */}
+          {window.location.protocol.startsWith('http') && (
+            <span className="privacy" data-testid="privacy">
+              {t('menu.privacy')}
+            </span>
+          )}
+        </footer>
       </section>
     </div>
   );
@@ -299,6 +304,9 @@ export function PauseMenu({ game, t, locale, settings, onSettings, onControls, o
               {t('menu.save')}
             </button>
             <button onClick={press(() => setView('load'))}>{t('menu.load')}</button>
+            <button onClick={press(() => game.togglePhoto())} data-testid="open-photo">
+              {t('menu.photo')}
+            </button>
             <button onClick={press(() => setView('settings'))}>{t('menu.settings')}</button>
             <button onClick={press(onControls)}>{t('menu.controls')}</button>
             <button onClick={press(onMainMenu)}>{t('menu.mainMenu')}</button>

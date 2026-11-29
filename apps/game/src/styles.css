@@ -3468,3 +3468,9 @@ body.touch .mining-status:not(:has(.mining-target)) {
     text-align: left;
   }
 }
+
+.menu footer .privacy {
+  display: block;
+  margin-top: 4px;
+  opacity: 0.75;
+}

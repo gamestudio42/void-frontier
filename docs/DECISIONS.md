@@ -353,3 +353,9 @@ The review asked for colour-blind support for the resource and faction colours, 
 ## 088. Touch flies by the same command as the keys
 
 A phone had no way to thrust, steer, brake or fire, so the first sortie could not be finished, and the portrait HUD laid the title, the flight-mode label, the credits and the hull panel over the ship while the tutorial covered the speed readout. The on-screen sticks and buttons only fill `ShipCommand` (thrust, strafe, aim, brake, fire), the same object the keyboard and the gamepad already produce, so a finger still flies by burning fuel. Prompts switch with the device, the way gamepad prompts already did. Desktop mouse and keyboard are untouched: the controls mount only for a coarse pointer or after a real touch. Portrait CSS keeps the title and "flight mode" on one line and moves the panels off the centre of the screen.
+
+## 089. Save format 9 makes the review's fields part of the format; the page says it counts visits
+
+Since version 8 the AAA review added four things to the save as optional fields so older saves kept loading: named clients' loyalty and the career on the contract board, the log of beaten bosses, and each hired pilot's memories. Before freezing the format for 1.0 they become part of it: `SAVE_VERSION` is 9, and the 8 → 9 migration fills them with their empty defaults (keeping whatever a version 8 save already had), so `SavedBoard` no longer types them as optional. Pilot memories stay optional in the live `Pilot` type, because new hires start without any; every migrated pilot gets an empty list.
+
+The web page loads GoatCounter (added in pull request 27) to count visits. It sets no cookies and keeps nothing that identifies a visitor, and it only sees the page, never the game or its saves; the desktop app, served as `app://` under a script policy that allows only its own files, loads no counter. The main menu says so on the web build, under the credits.

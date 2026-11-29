@@ -9,10 +9,10 @@ import { applyPlayer, applySectorSnapshot, captureSector, capturePlayer, markDis
 import { Simulation } from './simulation.ts';
 
 /** Bump when the save shape changes, and add a migration below. */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /** The parts of the contract board that change; drops and stations come from content. */
-export type SavedBoard = Pick<MissionBoard, 'offers' | 'active' | 'history' | 'reputation' | 'nextId' | 'refreshTick'> & { clients?: Record<string, number>; career?: Career; bosses?: Record<string, number> };
+export type SavedBoard = Pick<MissionBoard, 'offers' | 'active' | 'history' | 'reputation' | 'nextId' | 'refreshTick'> & { clients: Record<string, number>; career: Career; bosses: Record<string, number> };
 
 export interface SaveData {
   version: number;
@@ -146,6 +146,22 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
         payTick: 0,
         log: [],
       },
+    };
+  },
+  // 8 → 9: what the AAA review added on top of version 8 as optional fields becomes part of
+  // the format: named clients' loyalty, the career (rank, licences, stakes), the log of
+  // beaten bosses, and each hired pilot's memories. Older saves start with none of them.
+  8: (v8) => {
+    const missions = v8.missions as Record<string, unknown> | null;
+    const fleet = v8.fleet as { ships: { pilot: Record<string, unknown> | null }[] } & Record<string, unknown> | null;
+    return {
+      ...v8,
+      missions: missions
+        ? { ...missions, clients: missions.clients ?? {}, career: { ...createCareer(), ...(missions.career as object | undefined) }, bosses: missions.bosses ?? {} }
+        : null,
+      fleet: fleet
+        ? { ...fleet, ships: fleet.ships.map((ship) => (ship.pilot ? { ...ship, pilot: { ...ship.pilot, memories: ship.pilot.memories ?? [] } } : ship)) }
+        : null,
     };
   },
   // 7 → 8: the story grew, so its position is found again by step id; two sectors joined
