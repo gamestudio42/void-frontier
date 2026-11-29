@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { OUTPOST_ALPHA } from '@void-frontier/content';
-import { SAVE_VERSION, Simulation, decodeSave, encodeSave, extractOre, migrate, restore, serialize, type GameState } from '../src/index.ts';
+import { SAVE_VERSION, Simulation, createCareer, decodeSave, encodeSave, extractOre, migrate, restore, serialize, type GameState } from '../src/index.ts';
 import { ship } from './helpers.ts';
 
 function played(): GameState {
@@ -88,5 +88,37 @@ describe('saves', () => {
     expect(loaded.sim.world.credits).toBe(state.sim.world.credits);
     expect(loaded.sim.missions!.active.length).toBe(state.sim.missions!.active.length);
     expect(loaded.sim.world.asteroids.size).toBe(state.sim.world.asteroids.size);
+  });
+});
+
+describe('save format 9', () => {
+  it('migrates a version 8 save: clients, career, beaten bosses and pilot memories start empty', () => {
+    const sim = Simulation.fromSector(OUTPOST_ALPHA);
+    const current = serialize({ sim, memory: {}, discovered: new Set() });
+    // A version 8 save had none of these fields.
+    const v8 = structuredClone(current) as unknown as Record<string, unknown> & { missions: Record<string, unknown> };
+    v8.version = 8;
+    delete v8.missions.clients;
+    delete v8.missions.career;
+    delete v8.missions.bosses;
+    const migrated = migrate(v8);
+    expect(migrated.version).toBe(9);
+    expect(migrated.missions!.clients).toEqual({});
+    expect(migrated.missions!.career).toEqual(createCareer());
+    expect(migrated.missions!.bosses).toEqual({});
+    const back = restore(migrated);
+    expect(back.sim.world.career.rank).toBe(0);
+    expect(back.sim.world.bossLog).toEqual({});
+  });
+
+  it('keeps what a version 8 save already had in those optional fields', () => {
+    const sim = Simulation.fromSector(OUTPOST_ALPHA);
+    sim.missions!.career.merit = 150;
+    sim.missions!.bosses.furnace = 99;
+    const v8 = structuredClone(serialize({ sim, memory: {}, discovered: new Set() })) as unknown as Record<string, unknown>;
+    v8.version = 8;
+    const migrated = migrate(v8);
+    expect(migrated.missions!.career.merit).toBe(150);
+    expect(migrated.missions!.bosses).toEqual({ furnace: 99 });
   });
 });

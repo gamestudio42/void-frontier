@@ -69,3 +69,18 @@ test("colour-blind correction filters the screen, and the radio can be turned of
   await page.waitForTimeout(1500);
   await expect(page.getByTestId("radio")).toHaveCount(0);
 });
+
+test("the main menu says how visits are counted, and the pause menu opens photo mode", async ({
+  page,
+}) => {
+  await page.goto("/?quality=low");
+  await expect(page.getByTestId("privacy")).toContainText("GoatCounter");
+  await expect(page.getByTestId("open-photo")).toHaveCount(0);
+  await page.getByTestId("tutorial-toggle").uncheck();
+  await page.getByTestId("start").click();
+  await page.getByTestId("undock").click();
+  await page.keyboard.press("Escape");
+  await page.getByTestId("open-photo").click();
+  await expect(page.getByTestId("photo-mode")).toBeVisible();
+  await expect(page.getByTestId("pause")).toHaveCount(0);
+});

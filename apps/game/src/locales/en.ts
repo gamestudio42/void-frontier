@@ -153,6 +153,7 @@ export const en = {
   'menu.back': 'Back',
   'menu.paused': 'Paused',
   'menu.credits': 'An original game by Game Studio 42 · Code AGPL-3.0 · Made with TypeScript and three.js',
+  'menu.privacy': 'This page counts visits with GoatCounter: no cookies, nothing that identifies you, nothing from the game.',
   'saves.auto': 'Autosave',
   'saves.slot': 'Slot',
   'saves.empty': 'Empty',

@@ -154,6 +154,7 @@ export const ptBR: Record<MessageKey, string> = {
   'menu.back': 'Voltar',
   'menu.paused': 'Pausado',
   'menu.credits': 'Um jogo original da Game Studio 42 · Código AGPL-3.0 · Feito com TypeScript e three.js',
+  'menu.privacy': 'Esta página conta visitas com o GoatCounter: sem cookies, nada que identifique você, nada do jogo.',
   'saves.auto': 'Salvamento automático',
   'saves.slot': 'Espaço',
   'saves.empty': 'Vazio',

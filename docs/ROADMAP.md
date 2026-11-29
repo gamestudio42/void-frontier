@@ -261,6 +261,7 @@ Not done from the review: environmental logs in wrecks and caches, kill contract
 - [ ] Check Safari on a real Mac, and the desktop builds on Windows and macOS
 - [ ] Measure the 0.97 pacing in play (rank every 15 to 30 minutes, incidents, bosses, elites) and update `docs/BALANCE.md`
 - [x] Fix the flaky end-to-end specs (`menu.spec.ts` first launch, `fracture.spec.ts`)
-- [ ] Note the page-view counter in the decisions and a privacy line on the page
-- [ ] Freeze the save format: decide whether the fields added since version 8 (career, beaten bosses, pilot memories) take a version bump, then freeze it
+- [x] Note the page-view counter in the decisions and a privacy line on the page
+- [x] Make the fields added since version 8 (clients, career, beaten bosses, pilot memories) part of save format 9
+- [ ] Freeze save format 9 for the release
 - [ ] Final balance from those results, tag `v1.0.0`
