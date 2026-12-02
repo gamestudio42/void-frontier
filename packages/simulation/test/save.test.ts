@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { OUTPOST_ALPHA } from '@void-frontier/content';
-import { SAVE_VERSION, Simulation, createCareer, decodeSave, encodeSave, extractOre, migrate, restore, serialize, type GameState } from '../src/index.ts';
+import { SAVE_VERSION, Simulation, installUpgrades, abilityStatus, jump, destroyShip, createCareer, decodeSave, encodeSave, extractOre, migrate, restore, serialize, type GameState } from '../src/index.ts';
 import { ship } from './helpers.ts';
 
 function played(): GameState {
@@ -102,7 +102,7 @@ describe('save format 9', () => {
     delete v8.missions.career;
     delete v8.missions.bosses;
     const migrated = migrate(v8);
-    expect(migrated.version).toBe(9);
+    expect(migrated.version).toBe(SAVE_VERSION);
     expect(migrated.missions!.clients).toEqual({});
     expect(migrated.missions!.career).toEqual(createCareer());
     expect(migrated.missions!.bosses).toEqual({});
@@ -120,5 +120,49 @@ describe('save format 9', () => {
     const migrated = migrate(v8);
     expect(migrated.missions!.career.merit).toBe(150);
     expect(migrated.missions!.bosses).toEqual({ furnace: 99 });
+  });
+});
+
+describe('save version 10 regressions', () => {
+  it('keeps module cooldowns and effects through a save and a jump', () => {
+    const sim = Simulation.fromSector(OUTPOST_ALPHA);
+    sim.undock(sim.playerId);
+    installUpgrades(sim.world, sim.playerId, ['afterburner', 'countermeasures']);
+    sim.useAbility(sim.playerId, 'dash');
+    sim.useAbility(sim.playerId, 'chaff');
+    const state = { sim, memory: {}, discovered: new Set<string>() };
+    const data = serialize(state);
+    const loaded = restore(data);
+    expect(serialize(loaded)).toEqual(data);
+    expect(abilityStatus(loaded.sim.world, loaded.sim.playerId, sim.dt)[0].block).toBe('cooldown');
+    const next = jump(sim, [...sim.world.gates.keys()][0], {}, new Set()).sim;
+    expect(abilityStatus(next.world, next.playerId, sim.dt)[0].block).toBe('cooldown');
+    expect(ship(next, next.playerId).chaffUntil).toBe(ship(sim, sim.playerId).chaffUntil);
+  });
+
+  it('migrates version 9 without modifying the original save', () => {
+    const sim = Simulation.fromSector(OUTPOST_ALPHA);
+    sim.world.credits = 100000;
+    sim.buyShip('kestrel');
+    const old = JSON.parse(JSON.stringify(serialize({ sim, memory: {}, discovered: new Set() })));
+    old.version = 9;
+    delete old.player.abilities;
+    for (const owned of old.fleet.ships) delete owned.state.abilities;
+    const before = JSON.stringify(old);
+    const migrated = migrate(old);
+    expect(migrated.version).toBe(10);
+    expect(migrated.player.abilities.moduleReady).toEqual({});
+    expect(migrated.fleet!.ships[0].state.abilities.moduleReady).toEqual({});
+    expect(JSON.stringify(old)).toBe(before);
+    expect(() => restore(migrated)).not.toThrow();
+  });
+
+  it('never restores a wreck as a living ship', () => {
+    const sim = Simulation.fromSector(OUTPOST_ALPHA);
+    sim.undock(sim.playerId);
+    destroyShip(sim.world, sim.playerId, null);
+    const loaded = restore(serialize({ sim, memory: {}, discovered: new Set() })).sim;
+    expect(ship(loaded, loaded.playerId).destroyed).toBe(true);
+    expect(loaded.world.colliders.has(loaded.playerId)).toBe(false);
   });
 });

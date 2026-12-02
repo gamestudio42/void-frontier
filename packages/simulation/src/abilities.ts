@@ -3,6 +3,27 @@ import { cos, sin } from '@void-frontier/kernel';
 import { isHostile, type EntityId, type Ship } from './types.ts';
 import type { World } from './world.ts';
 
+/** Absolute simulation ticks survive saves, parking and sector changes. */
+export interface AbilityState {
+  moduleReady: Partial<Record<AbilityKind, number>>;
+  chaffUntil: number;
+  chaffRadius: number;
+  jammedUntil: number;
+}
+
+export function captureAbilities(ship: Pick<Ship, 'moduleReady' | 'chaffUntil' | 'chaffRadius' | 'jammedUntil'> = {}): AbilityState {
+  return {
+    moduleReady: { ...ship.moduleReady },
+    chaffUntil: ship.chaffUntil ?? 0,
+    chaffRadius: ship.chaffRadius ?? 0,
+    jammedUntil: ship.jammedUntil ?? 0,
+  };
+}
+
+export function applyAbilities(ship: Ship, state: AbilityState): void {
+  Object.assign(ship, { ...state, moduleReady: { ...state.moduleReady } });
+}
+
 /**
  * Module verbs: a dash from the afterburner, chaff from the countermeasures, a pulse
  * from the EMP projector. Each is a one-shot the pilot fires on its own key, with a

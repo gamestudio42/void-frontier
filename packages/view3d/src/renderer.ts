@@ -400,7 +400,7 @@ export class SpaceRenderer {
       this.sun.position.copy(focus).addScaledVector(SUN_DIRECTION, 1500);
       const angle = lerpAngle(body.previousAngle, body.angle, alpha);
       const telemetry = readTelemetry(sim.world, sim.playerId);
-      this.overlay.root.visible = !ship.destroyed;
+      this.overlay.root.visible = !ship.destroyed && !options.photo;
       this.overlay.update({
         position,
         forward: { x: Math.cos(angle), z: -Math.sin(angle) },

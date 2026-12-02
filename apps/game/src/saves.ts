@@ -34,11 +34,21 @@ async function withStore<T>(mode: IDBTransactionMode, run: (store: IDBObjectStor
       db.close();
       resolve(request.result);
     };
-    tx.onerror = () => {
+    tx.onerror = tx.onabort = () => {
       db.close();
       reject(tx.error);
     };
   });
+}
+
+function fallbackRecord(slot: SlotId): SlotRecord | null {
+  try {
+    const text = localStorage.getItem(FALLBACK_PREFIX + slot);
+    const record = text ? JSON.parse(text) as SlotRecord : null;
+    return record?.slot === slot && Number.isFinite(record.savedAt) ? record : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -51,22 +61,26 @@ export const saveStore = {
       await withStore('readwrite', (store) => store.put(record));
     } catch {
       localStorage.setItem(FALLBACK_PREFIX + record.slot, JSON.stringify(record));
+      return;
+    }
+    // Retire only an older fallback; another pending write may have stored a newer one.
+    try {
+      const fallback = fallbackRecord(record.slot);
+      if (fallback && fallback.savedAt <= record.savedAt) localStorage.removeItem(FALLBACK_PREFIX + record.slot);
+    } catch {
+      // The IndexedDB write already succeeded.
     }
   },
 
   async get(slot: SlotId): Promise<SlotRecord | null> {
+    let record: SlotRecord | null = null;
     try {
-      const record = await withStore<SlotRecord | undefined>('readonly', (store) => store.get(slot));
-      if (record) return record;
+      record = await withStore<SlotRecord | undefined>('readonly', (store) => store.get(slot)) ?? null;
     } catch {
       // Fall through to the fallback.
     }
-    try {
-      const text = localStorage.getItem(FALLBACK_PREFIX + slot);
-      return text ? (JSON.parse(text) as SlotRecord) : null;
-    } catch {
-      return null;
-    }
+    const fallback = fallbackRecord(slot);
+    return fallback && (!record || fallback.savedAt > record.savedAt) ? fallback : record;
   },
 
   async list(): Promise<SlotRecord[]> {

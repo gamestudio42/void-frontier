@@ -4,6 +4,8 @@ import { active, firstPad, pressed, readPad, type PadButton, type PadState } fro
 import { coarsePointer, stickAxes } from './touch.ts';
 
 export interface InputActions {
+  /** Menus and photo mode block commands that change the game. */
+  gameplayAllowed(): boolean;
   toggleFlightMode(): void;
   toggleSteering(): void;
   toggleHelp(): void;
@@ -154,6 +156,8 @@ export class InputController {
       return;
     }
     const bound = this.bindings;
+    const flightKeys = [bound.mode, bound.scan, bound.jettison, bound.dock, bound.aimSystem, bound.cruise, bound.dash, bound.chaff, bound.emp, 'Tab'];
+    if (!this.actions.gameplayAllowed() && flightKeys.includes(event.code)) return;
     if (event.code === bound.mode) this.actions.toggleFlightMode();
     else if (event.code === bound.steering) {
       this.steering = !this.steering;
@@ -289,6 +293,12 @@ export class InputController {
     this.pad = next;
     if (active(next)) this.useDevice('gamepad');
     const down = pressed(previous, next);
+    // Photo mode has no menu focus: A takes a picture, B/Menu return to flight.
+    if (this.photo) {
+      if (down.includes('b') || down.includes('menu')) this.actions.togglePhoto();
+      else if (down.includes('a')) this.actions.photoKey('shot');
+      return;
+    }
     if (ui) {
       for (const b of down) {
         if (b === 'a') activateFocused();
@@ -300,6 +310,7 @@ export class InputController {
       return;
     }
     this.nav = null;
+    if (!this.actions.gameplayAllowed()) return;
     for (const b of down) {
       const action = PAD_ACTIONS[b];
       if (action) (this.actions[action] as () => void)();
@@ -357,6 +368,7 @@ export class InputController {
   /** A tap on an on-screen button runs the same action as its key. */
   tap(action: TouchTap): void {
     this.useDevice('touch');
+    if (!this.actions.gameplayAllowed() && action !== 'pause' && action !== 'fleet') return;
     if (action === 'mode') this.actions.toggleFlightMode();
     else if (action === 'scan') this.actions.scanOrRelaunch();
     else if (action === 'dock') this.actions.dockOrUndock();
