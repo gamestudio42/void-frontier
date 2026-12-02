@@ -73,3 +73,23 @@ test('a gamepad undocks through the panel, flies on the left stick and shows its
   await page.keyboard.press('h');
   await expect(page.getByTestId('pad-hints')).toBeHidden();
 });
+
+test('photo mode ignores gamepad flight verbs and B exits it', async ({ page }) => {
+  await page.goto('/?quality=low');
+  await page.getByTestId('tutorial-toggle').uncheck();
+  await page.getByTestId('start').click();
+  await page.keyboard.press('Escape');
+  await page.getByTestId('open-photo').click();
+  await expect(page.getByTestId('photo-mode')).toBeVisible();
+  const state = () => page.evaluate(() => {
+    const game = (window as unknown as { voidFrontier: import('../apps/game/src/game.ts').Game }).voidFrontier;
+    const ship = game.sim.world.ships.get(game.sim.playerId)!;
+    return { tick: game.sim.world.tick, docked: ship.docked, mode: ship.mode, cargo: [...ship.cargo] };
+  });
+  const before = await state();
+  for (const button of [2, 3, 4, 5, 8, 12, 13]) await tap(page, button);
+  expect(await state()).toEqual(before);
+  await expect(page.getByTestId('photo-mode')).toBeVisible();
+  await tap(page, 1);
+  await expect(page.getByTestId('photo-mode')).toBeHidden();
+});

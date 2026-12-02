@@ -8,6 +8,7 @@ import type { RouteRun } from './routes.ts';
 import type { EntityId } from './types.ts';
 import type { World } from './world.ts';
 import type { Memory } from './memories.ts';
+import { captureAbilities } from './abilities.ts';
 
 export interface PilotSkills {
   piloting: number;
@@ -122,6 +123,7 @@ export function freshShip(shipId: string): PlayerState {
     angle: 0,
     angularVelocity: 0,
     scanReadyTick: 0,
+    abilities: captureAbilities(),
     subsystems: { engines: 1, reactor: 1, sensors: 1, shieldGenerator: 1, cargoHold: 1 },
     mounts: def.hardpoints.map(() => 1),
   };

@@ -7,6 +7,7 @@ import { stowFleet } from './orders.ts';
 import { Simulation } from './simulation.ts';
 import { dockShip, installUpgrades, undock } from './station.ts';
 import type { FlightMode, SubsystemId } from './types.ts';
+import { applyAbilities, captureAbilities, type AbilityState } from './abilities.ts';
 
 type Pair = [number, number];
 
@@ -40,6 +41,7 @@ export interface PlayerState {
   angle: number;
   angularVelocity: number;
   scanReadyTick: number;
+  abilities: AbilityState;
   subsystems: Record<SubsystemId, number>;
   /** Weapon mount health, in hardpoint order. */
   mounts: number[];
@@ -149,6 +151,7 @@ export function capturePlayer(sim: Simulation): PlayerState {
     angle: body.angle,
     angularVelocity: body.angularVelocity,
     scanReadyTick: ship.scanReadyTick,
+    abilities: captureAbilities(ship),
     subsystems: { ...ship.subsystems },
     mounts: ship.weapons.map((w) => w.health),
     loadout: ship.weapons.map((w) => w.definition.id),
@@ -173,6 +176,10 @@ export function applyPlayer(sim: Simulation, player: PlayerState, placeAt?: { po
     scanReadyTick: player.scanReadyTick,
     subsystems: { ...player.subsystems },
   });
+  applyAbilities(ship, player.abilities);
+  // Legacy saves could contain a wreck. It must never regain a collider or fly as alive.
+  ship.destroyed = player.hull <= 0;
+  if (ship.destroyed) world.colliders.delete(id);
   ship.weapons.forEach((mount, i) => {
     mount.health = player.mounts[i] ?? 1;
     if (player.loadout?.[i]) mount.definition = getWeapon(player.loadout[i]);

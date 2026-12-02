@@ -7,9 +7,10 @@ import { captureOwned } from './orders.ts';
 import { createBoard, type MissionBoard } from './missions.ts';
 import { applyPlayer, applySectorSnapshot, captureSector, capturePlayer, markDiscovered, type PlayerState, type SectorSnapshot } from './sector.ts';
 import { Simulation } from './simulation.ts';
+import { captureAbilities } from './abilities.ts';
 
 /** Bump when the save shape changes, and add a migration below. */
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 /** The parts of the contract board that change; drops and stations come from content. */
 export type SavedBoard = Pick<MissionBoard, 'offers' | 'active' | 'history' | 'reputation' | 'nextId' | 'refreshTick'> & { clients: Record<string, number>; career: Career; bosses: Record<string, number> };
@@ -126,6 +127,19 @@ export function restore(data: SaveData): GameState {
 
 /** Upgrades older saves step by step. Each entry turns version n into n + 1. */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
+  // 9 → 10: module cooldowns and temporary effects travel with every owned ship.
+  9: (v9) => {
+    const player = v9.player as Record<string, unknown>;
+    const fleet = v9.fleet as { ships: (Record<string, unknown> & { state: Record<string, unknown> })[] } | null;
+    return {
+      ...v9,
+      player: { ...player, abilities: captureAbilities() },
+      fleet: fleet ? {
+        ...fleet,
+        ships: fleet.ships.map((owned) => ({ ...owned, state: { ...owned.state, abilities: captureAbilities() } })),
+      } : null,
+    };
+  },
   // 3 → 4: markets moved into the shared economy; `restore` rebuilds it from the old
   // per-sector stock when `economy` is null.
   3: (v3) => ({ ...v3, economy: null }),

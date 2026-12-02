@@ -4,6 +4,7 @@ import { formationPoint } from './ai.ts';
 import { note } from './crew.ts';
 import { raidFactor, type Economy } from './economy.ts';
 import { isParkedAt, type FleetOrder, type FleetRun, type OwnedShip, type Pilot } from './fleet.ts';
+import { applyAbilities, captureAbilities } from './abilities.ts';
 import { spawnPickup } from './mining.ts';
 import { dockedStationKey } from './missions.ts';
 import { distance, planFromPoint, planRoute, planToPoint, spawnOnLeg, startLeg, type Place } from './routes.ts';
@@ -177,6 +178,7 @@ function stintSeconds(owned: OwnedShip, siteId: string): number {
 function spawnOwned(world: World, owned: OwnedShip, id: EntityId): void {
   installUpgrades(world, id, owned.state.upgrades);
   const ship = world.ships.get(id)!;
+  applyAbilities(ship, owned.state.abilities);
   Object.assign(ship, {
     hull: owned.state.hull,
     shield: owned.state.shield,
@@ -200,6 +202,7 @@ export function captureOwned(world: World, owned: OwnedShip): void {
   const ship = id !== null && id !== undefined ? world.ships.get(id) : undefined;
   if (!ship) return;
   Object.assign(owned.state, {
+    abilities: captureAbilities(ship),
     hull: ship.hull,
     shield: ship.shield,
     energy: ship.energy,

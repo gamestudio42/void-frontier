@@ -2,7 +2,7 @@ import { CAMPAIGN, CREW_RULES, MINING_RULES, OUTPOST_ALPHA, TUTORIAL_RULES, STAT
 import { FIXED_DT, FixedStepper, type Vec2 } from '@void-frontier/kernel';
 import { getUpgrade, getWeapon, weaponGroup } from '@void-frontier/content';
 import { CAREER_RULES } from '@void-frontier/content';
-import { Simulation, WEAPON_RESALE, abilityBlock, abilityStatus, upgradeFit, boardDisabled, boardingStatus, campaignStep, campaignTarget, fleetEntities, hireFee, isParkedAt, orderProblem, payroll, shipValue, shipyardOffers, type FleetOrder, slotUsage, applySectorSnapshot, captureSector, gateStatus, gravityAt, jump, markDiscovered, nextGate, dockedStationKey, type SectorSnapshot, decodeSave, encodeSave, restore, serialize, carryBoard, contractProgress, payout, dockingStatus, bayEntryPoint, type CruiseOrder, installUpgrades, hostilesNear, nearestObstacle, sensorRange, readTarget, readTelemetry, serviceCost, unitPrice, type DockRefusal, inShadow, getBoss, type SimEvent } from '@void-frontier/simulation';
+import { Simulation, stowFleet, WEAPON_RESALE, abilityBlock, abilityStatus, upgradeFit, boardDisabled, boardingStatus, campaignStep, campaignTarget, fleetEntities, hireFee, isParkedAt, orderProblem, payroll, shipValue, shipyardOffers, type FleetOrder, slotUsage, applySectorSnapshot, captureSector, gateStatus, gravityAt, jump, markDiscovered, nextGate, dockedStationKey, type SectorSnapshot, decodeSave, encodeSave, restore, serialize, carryBoard, contractProgress, payout, dockingStatus, bayEntryPoint, type CruiseOrder, installUpgrades, hostilesNear, nearestObstacle, sensorRange, readTarget, readTelemetry, serviceCost, unitPrice, type DockRefusal, inShadow, getBoss, type SimEvent } from '@void-frontier/simulation';
 import { SpaceRenderer, type PhotoCamera, type Quality } from '@void-frontier/view3d';
 import { AudioEngine } from './audio.ts';
 import { DEFAULT_BINDINGS, InputController } from './input.ts';
@@ -115,8 +115,8 @@ export class Game {
   private readonly tutorialLearned = new Set<string>();
   /** Launch new games with flight assist on (a setting). */
   private startAssisted = true;
-  /** Game clock time the launch from the bay ends; the controls are held until then. */
-  private launchUntil = -1;
+  /** Simulation tick the launch from the bay ends; the controls are held until then. */
+  private launchUntilTick = -1;
   /** The fight lesson's pirate has been sent. */
   private sparringSent = false;
   /** Read by the tutorial and the tips: the brake held, and the last touch on a flight control. */
@@ -137,6 +137,7 @@ export class Game {
       this.renderer.setQuality(requested);
     }
     this.input = new InputController(canvas, {
+      gameplayAllowed: () => !this.gameplayPaused(),
       toggleFlightMode: () => {
         const ship = this.sim.world.ships.get(this.sim.playerId);
         if (ship) this.sim.setFlightMode(this.sim.playerId, ship.mode === 'newtonian' ? 'assisted' : 'newtonian');
@@ -182,6 +183,8 @@ export class Game {
       toggleDetails: () => this.store.update({ hudDetails: !this.store.getSnapshot().hudDetails }),
       toggleFleet: () => {
         this.store.update({ fleetOpen: !this.store.getSnapshot().fleetOpen, mapOpen: false });
+        // Opening the panel pauses the frame loop, so record this lesson at its source.
+        this.updateTutorial([]);
         this.publish();
       },
       dockOrUndock: () => {
@@ -246,7 +249,7 @@ export class Game {
   /** A module verb on its key; a refusal says why (cooldown, no fuel), once. */
   private useAbility(kind: AbilityKind): void {
     const ship = this.sim.world.ships.get(this.sim.playerId);
-    if (!ship || ship.destroyed || this.store.getSnapshot().paused) return;
+    if (!ship || ship.destroyed || this.gameplayPaused()) return;
     if (this.sim.useAbility(this.sim.playerId, kind)) return;
     const block = abilityBlock(this.sim.world, this.sim.playerId, kind);
     if (block && block !== 'docked') this.audio.deny();
@@ -381,6 +384,7 @@ export class Game {
     if (this.sim.campaign) this.sim.campaign.stats.deaths++;
     const board = this.sim.missions ? carryBoard(this.sim.missions, oldShip?.kills ?? 0) : undefined;
     // The insurer always relaunches you at Outpost Alpha; the clock and every sector's memory carry on.
+    stowFleet(this.sim);
     this.memory[this.sim.world.sectorId] = captureSector(this.sim);
     const tick = this.sim.world.tick;
     const sim = Simulation.fromSector(OUTPOST_ALPHA, undefined, {
@@ -415,6 +419,7 @@ export class Game {
     if (tutorial) this.launch();
     this.beginTutorialStep();
     this.store.update({ menu: null });
+    this.publish();
   }
 
   /**
@@ -426,7 +431,7 @@ export class Game {
     this.sim.undock(this.sim.playerId);
     this.sim.drainEvents();
     this.undockedAt = this.clock;
-    this.launchUntil = this.clock + TUTORIAL_RULES.launchSeconds;
+    this.launchUntilTick = this.sim.world.tick + Math.round(TUTORIAL_RULES.launchSeconds / this.sim.dt);
     this.renderer.rig.pullOut(TUTORIAL_RULES.launchZoom, TUTORIAL_RULES.launchSeconds);
   }
 
@@ -438,6 +443,8 @@ export class Game {
 
   /** Saves the current game into a slot. Saves only happen between steps, so the state is consistent. */
   async saveTo(slot: SlotId): Promise<void> {
+    // A deliberate save after death records the insured relaunch, never a live zero-hull ship.
+    if (this.sim.world.ships.get(this.sim.playerId)?.destroyed) this.restart();
     const file = encodeSave(serialize({ sim: this.sim, memory: this.memory, discovered: this.discovered }));
     await saveStore.put({ slot, savedAt: Date.now(), playtime: this.sim.world.tick / 60, credits: this.sim.world.credits, file });
   }
@@ -449,8 +456,10 @@ export class Game {
     this.memory = state.memory;
     this.discovered = state.discovered;
     this.replaceSim(state.sim);
+    // Older clients could save after death without applying insurance.
+    if (this.sim.world.ships.get(this.sim.playerId)?.destroyed) this.restart();
     this.tutorialStep = null;
-    this.launchUntil = -1;
+    this.launchUntilTick = -1;
     this.store.update({ menu: null });
   }
 
@@ -521,6 +530,8 @@ export class Game {
     this.renderer.rig.shakeEnabled = this.shakeEnabled;
     this.renderer.setQuality(quality);
     this.stepper.reset();
+    this.lastTime = performance.now();
+    this.launchUntilTick = -1;
     this.autosaveTimer = 0;
     this.target = null;
     this.cruise = null;
@@ -549,17 +560,24 @@ export class Game {
     this.renderer.resize(clientWidth, clientHeight, window.devicePixelRatio);
   }
 
+  /** The same pause boundary for fixed steps and immediate input actions. */
+  private gameplayPaused(): boolean {
+    const s = this.store.getSnapshot();
+    return s.paused || s.menu !== null || s.mapOpen || s.fleetOpen || s.help || this.photo !== null;
+  }
+
   private frame(now: number): void {
     const elapsed = Math.max(0, (now - this.lastTime) / 1000);
     this.lastTime = now;
     this.clock += elapsed;
     const snapshot = this.store.getSnapshot();
-    const help = snapshot.help;
-    const paused = snapshot.paused || snapshot.menu !== null || snapshot.mapOpen || snapshot.fleetOpen || this.photo !== null;
     if (this.photo) this.movePhotoCamera(elapsed);
 
     const docked = this.sim.world.ships.get(this.sim.playerId)?.docked != null;
-    this.input.pollGamepad(this.clock, snapshot.menu !== null || snapshot.mapOpen || snapshot.fleetOpen || help || docked);
+    this.input.pollGamepad(this.clock, snapshot.menu !== null || snapshot.mapOpen || snapshot.fleetOpen || snapshot.help || snapshot.paused || docked);
+    // Polling can open a panel or leave photo mode in this same frame.
+    const help = this.store.getSnapshot().help;
+    const paused = this.gameplayPaused();
 
     // The camera from the last frame is close enough to turn the cursor into a world point.
     // The right stick points the nose the way it is pushed, as seen on screen.
@@ -582,13 +600,13 @@ export class Game {
       this.updateTarget();
       // One command per frame, applied to every fixed step the frame runs.
       let command = this.input.command(this.aim);
+      const burning = command.thrust !== 0 || command.strafe !== 0;
       const touched = command.thrust !== 0 || command.strafe !== 0 || command.turn !== 0 || command.brake;
       // The launch holds the controls; a hand on them takes the ship at once.
-      if (this.launchUntil > this.clock && touched) this.launchUntil = -1;
-      if (this.launchUntil > this.clock) command = { ...command, thrust: LAUNCH_THRUST, aim: null };
+      if (this.sim.world.tick < this.launchUntilTick && touched) this.launchUntilTick = -1;
+      if (this.sim.world.tick < this.launchUntilTick) command = { ...command, thrust: LAUNCH_THRUST, aim: null };
       this.braking = command.brake;
       if (touched) this.lastFlightInput = this.clock;
-      const burning = command.thrust !== 0 || command.strafe !== 0;
       this.manualSince = burning && !this.cruise ? (this.manualSince ?? this.clock) : null;
       // Any hand on the flight controls takes the ship back from the autopilot.
       if (this.cruise && touched) this.endCruise('off');
@@ -736,7 +754,7 @@ export class Game {
   private updateTutorial(events: ReturnType<Simulation['drainEvents']>): void {
     if (this.tutorialStep === null) return;
     // The launch is the game's flying, not the player's: no lesson counts until it ends.
-    if (this.launchUntil > this.clock) {
+    if (this.sim.world.tick < this.launchUntilTick) {
       this.beginTutorialStep();
       return;
     }
@@ -748,6 +766,8 @@ export class Game {
     }
     const ctx = { telemetry, events, playerId: this.sim.playerId, stepTime: this.clock - this.tutorialStarted, fleetOpen: this.store.getSnapshot().fleetOpen, braking: this.braking, start: this.tutorialStart };
     for (let i = this.tutorialStep + 1; i < TUTORIAL.length; i++) if (TUTORIAL[i].early?.(ctx)) this.tutorialLearned.add(TUTORIAL[i].id);
+    // Exit velocity is not the pilot's first burn; still remember other early actions.
+    if (TUTORIAL[this.tutorialStep].id === 'thrust' && this.manualSince === null) return;
     if (!TUTORIAL[this.tutorialStep].done(ctx)) return;
     this.audio.click();
     let next = this.tutorialStep + 1;
@@ -763,7 +783,7 @@ export class Game {
     const me = this.sim.playerId;
     if (events.some((e) => (e.type === 'hit' && e.target === me) || (e.type === 'collision' && (e.a === me || e.b === me)))) this.lastHitAt = this.clock;
     const telemetry = readTelemetry(this.sim.world, me);
-    if (!this.tipsEnabled || !telemetry || this.launchUntil > this.clock) {
+    if (!this.tipsEnabled || !telemetry || this.sim.world.tick < this.launchUntilTick) {
       this.tip = null;
       return;
     }
@@ -1442,7 +1462,7 @@ export class Game {
           ? null
           : { index: this.tutorialStep, total: TUTORIAL.length, title: TUTORIAL[this.tutorialStep].title, hint: TUTORIAL[this.tutorialStep].hint },
       tip: this.tip,
-      launching: this.launchUntil > this.clock,
+      launching: this.sim.world.tick < this.launchUntilTick,
       notices: this.notices.filter((n) => this.clock - n.at < 4.5).map((n) => ({ id: n.id, kind: n.text, outcome: n.kind, reward: n.reward })),
       holdFull: (() => {
         const t = readTelemetry(this.sim.world, this.sim.playerId);
